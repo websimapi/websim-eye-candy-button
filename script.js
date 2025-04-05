@@ -10,11 +10,6 @@ const coreContainer = document.querySelector('.crystal-core-container');
 const shardContainer = document.querySelector('.shard-container');
 const starBackground = document.querySelector('.background-stars');
 
-const button = document.getElementById('eye-candy-button');
-const buttonText = document.getElementById('button-text');
-const mainCircle = document.getElementById('main-circle');
-const glowCircle = document.getElementById('glow-circle');
-
 let coreMode = 0;
 let clickCount = 0;
 const coreModes = [
@@ -23,7 +18,6 @@ const coreModes = [
     { hue: 60, text: "Transmit" },
     { hue: 0, text: "Standby" }
 ];
-const messages = ["Click Me!", "Ooh!", "Again!", "Nice!", "Wow!", "Keep Going!"];
 
 // --- Core Interaction ---
 crystalCore.addEventListener('click', () => {
@@ -67,25 +61,6 @@ shards.forEach(shard => {
     });
 });
 
-// --- Button Interaction ---
-button.addEventListener('click', () => {
-    clickCount++;
-    const messageIndex = clickCount % messages.length;
-    buttonText.textContent = messages[messageIndex];
-
-    // Fun little color change on click
-    const hue = (clickCount * 30) % 360; // Cycle through hues
-    mainCircle.style.fill = `hsl(${hue}, 100%, 60%)`;
-    mainCircle.style.stroke = `hsl(${hue}, 70%, 40%)`;
-
-    // Animate the glow intensity slightly
-    glowCircle.style.transition = 'r 0.2s ease-out';
-    glowCircle.setAttribute('r', '85'); // Expand glow
-    setTimeout(() => {
-        glowCircle.setAttribute('r', '80'); // Return to normal
-    }, 200);
-});
-
 // --- Mouse Parallax/Tilt Effect ---
 uiContainer.addEventListener('mousemove', (e) => {
     const rect = uiContainer.getBoundingClientRect();
@@ -112,16 +87,6 @@ uiContainer.addEventListener('mousemove', (e) => {
     const translateY = (y / (rect.height / 2)) * -maxTranslate;
     // Combine with existing animation transform
     starBackground.style.transform = `translate(${translateX}px, ${translateY}px)`;
-
-    // Add a subtle tilt effect on mouse move over the button
-    const buttonRect = button.getBoundingClientRect();
-    const buttonX = e.clientX - buttonRect.left - buttonRect.width / 2;
-    const buttonY = e.clientY - buttonRect.top - buttonRect.height / 2;
-
-    const rotateButtonX = (buttonY / buttonRect.height) * -15; // Max tilt 15deg
-    const rotateButtonY = (buttonX / buttonRect.width) * 15;  // Max tilt 15deg
-
-    button.style.transform = `translateY(-10px) rotateX(${rotateButtonX}deg) rotateY(${rotateButtonY}deg)`;
 });
 
 // Reset tilt and parallax when mouse leaves the container
@@ -130,10 +95,6 @@ uiContainer.addEventListener('mouseleave', () => {
     shardContainer.style.transform = 'rotateX(0deg) rotateY(0deg)';
     starBackground.style.transform = 'translate(0px, 0px)';
     // Also reset shard hover states visually if needed (CSS handles this mostly)
-});
-
-button.addEventListener('mouseleave', () => {
-    button.style.transform = 'translateY(0) rotateX(0deg) rotateY(0deg)';
 });
 
 function clearActiveShard() {
