@@ -3,31 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eye Candy Button</title>
+    <title>Interactive Crystal UI</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="button-container">
-        <button id="eye-candy-button">
-            <svg viewBox="0 0 200 200" width="100" height="100">
-                <defs>
-                    <radialGradient id="glowGradient" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                        <stop offset="0%" style="stop-color:rgba(255, 223, 186, 0.8); stop-opacity:1" />
-                        <stop offset="100%" style="stop-color:rgba(255, 165, 0, 0); stop-opacity:0" />
-                    </radialGradient>
-                    <filter id="glowFilter">
-                        <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
-                        <feMerge>
-                            <feMergeNode in="coloredBlur"/>
-                            <feMergeNode in="SourceGraphic"/>
-                        </feMerge>
-                    </filter>
-                </defs>
-                <circle cx="100" cy="100" r="80" fill="url(#glowGradient)" filter="url(#glowFilter)" id="glow-circle"/>
-                <circle cx="100" cy="100" r="60" fill="#FFD700" stroke="#DAA520" stroke-width="5" id="main-circle"/>
-                <text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="24" fill="#4A2C00" id="button-text">Click Me!</text>
-            </svg>
-        </button>
+    <div class="ui-container">
+        <div class="background-stars"></div>
+        <div class="crystal-core-container">
+            <button id="crystal-core">
+                <svg viewBox="0 0 200 200" width="150" height="150">
+                    <defs>
+                        <radialGradient id="coreGlowGradient" cx="50%" cy="50%" r="60%" fx="50%" fy="50%">
+                            <stop offset="0%" class="glow-stop-1" />
+                            <stop offset="100%" class="glow-stop-2" />
+                        </radialGradient>
+                        <filter id="coreGlowFilter" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="10" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                         <filter id="innerShine" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
+                            <feOffset dy="-3" result="offsetBlur"/>
+                            <feSpecularLighting surfaceScale="5" specularConstant=".75" specularExponent="20" lighting-color="#ffffff" result="specOut">
+                                <fePointLight x="-5000" y="-10000" z="20000" />
+                            </feSpecularLighting>
+                             <feComposite in="specOut" in2="SourceAlpha" operator="in" result="specOut2" />
+                             <feComposite in="SourceGraphic" in2="specOut2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="litPaint" />
+                            <feMerge>
+                                <feMergeNode in="litPaint"/>
+                                 <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <g filter="url(#coreGlowFilter)">
+                      <polygon points="100,10 40,190 190,60 10,60 160,190"
+                               class="crystal-facet"
+                               filter="url(#innerShine)"/>
+                    </g>
+                    <text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="20" fill="#FFFFFF" id="core-text" pointer-events="none">Activate</text>
+                </svg>
+            </button>
+        </div>
+
+        <div class="shard-container">
+            <div class="crystal-shard shard-1" data-info="Energy levels stable. Resonance frequency optimal.">
+                <svg viewBox="0 0 50 80">
+                     <polygon points="25,0 0,30 10,80 40,80 50,30" class="shard-facet"/>
+                </svg>
+            </div>
+             <div class="crystal-shard shard-2" data-info="Chroniton field fluctuating. Temporal alignment required.">
+                 <svg viewBox="0 0 50 80">
+                     <polygon points="25,0 0,30 10,80 40,80 50,30" class="shard-facet"/>
+                 </svg>
+            </div>
+             <div class="crystal-shard shard-3" data-info="Subspace conduit open. Awaiting transmission.">
+                 <svg viewBox="0 0 50 80">
+                     <polygon points="25,0 0,30 10,80 40,80 50,30" class="shard-facet"/>
+                 </svg>
+            </div>
+             <div class="crystal-shard shard-4" data-info="Warning: Phase variance exceeding limits.">
+                 <svg viewBox="0 0 50 80">
+                      <polygon points="25,0 0,30 10,80 40,80 50,30" class="shard-facet"/>
+                 </svg>
+            </div>
+        </div>
+
+        <div class="display-panel">
+            <p id="display-text">System Standby...</p>
+        </div>
     </div>
     <script type="module" src="script.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
