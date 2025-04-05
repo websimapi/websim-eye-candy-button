@@ -73,6 +73,8 @@ body {
     animation: twinkle 15s linear infinite;
     z-index: 0;
     opacity: 0.7;
+    /* Will be transformed by JS */
+    transition: transform 0.1s linear; /* Smooth parallax transition */
 }
 
 @keyframes twinkle {
@@ -84,7 +86,7 @@ body {
 .crystal-core-container {
     position: relative;
     z-index: 10;
-    transition: transform 0.3s ease-out;
+    transition: transform 0.1s linear; /* Smooth parallax transition */
 }
 
 #crystal-core {
@@ -95,7 +97,14 @@ body {
     outline: none;
     transition: transform 0.3s ease, filter 0.3s ease;
     filter: drop-shadow(0 0 20px hsla(var(--core-hue), 100%, 70%, 0.6));
+    /* Removed animation from here, apply to SVG group instead if needed */
 }
+
+#crystal-core svg g { /* Apply pulse to the group inside SVG */
+     animation: pulseCore 4s infinite ease-in-out;
+     transform-origin: center center; /* Ensure scaling is centered */
+}
+
 
 #crystal-core svg .crystal-facet {
     fill: hsl(var(--core-hue), 80%, 60%);
@@ -113,9 +122,13 @@ body {
 }
 
 #crystal-core:hover {
-    transform: scale(1.05);
+    transform: scale(1.05); /* Scale the button container slightly */
     filter: drop-shadow(0 0 30px hsla(var(--core-hue), 100%, 70%, 0.8));
 }
+#crystal-core:hover svg g {
+    animation-play-state: paused; /* Pause pulse on hover */
+}
+
 
 #crystal-core:active {
     transform: scale(0.95);
@@ -134,10 +147,9 @@ body {
     position: absolute;
     width: 400px; /* Adjust size as needed */
     height: 400px;
-    /* border: 1px solid red; */ /* For debugging layout */
     z-index: 5;
     transform-style: preserve-3d; /* Needed for child perspective */
-    transition: transform 0.3s ease-out;
+    transition: transform 0.1s linear; /* Smooth parallax transition */
 }
 
 .crystal-shard {
@@ -146,14 +158,18 @@ body {
     height: 80px;
     cursor: pointer;
     filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+    /* Transition filter and transform */
     transition: transform 0.3s ease, filter 0.3s ease;
     transform-origin: center center;
+    /* Base transform set individually */
+    /* Apply animation */
+    animation: bobble 5s infinite ease-in-out;
 }
 
 .crystal-shard svg .shard-facet {
     stroke-width: 1;
     stroke: rgba(255, 255, 255, 0.5);
-    transition: fill 0.3s ease, filter 0.3s ease;
+    transition: fill 0.3s ease, filter 0.3s ease; /* Removed transform transition from here */
 }
 
 .shard-1 {
@@ -182,13 +198,21 @@ body {
 
 
 .crystal-shard:hover {
-    transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) scale(1.2); /* Maintain original transforms */
+    /* Pause the bobble animation */
+    animation-play-state: paused;
+    /* Apply a specific transform for hover, incorporating base position vars */
+    /* Adding a slight lift and scale */
+    transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) translateY(-5px) scale(1.1);
     filter: drop-shadow(0 0 25px white);
     z-index: 15; /* Bring shard to front on hover */
 }
+
 .crystal-shard.active {
      filter: drop-shadow(0 0 30px var(--glow-color-active-start));
-     transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) scale(1.1); /* Maintain original transforms */
+     /* Apply a slightly scaled transform, also pause animation */
+     transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) scale(1.05);
+     animation-play-state: paused; /* Keep paused while active */
+     z-index: 16; /* Ensure active is above normal hover */
 }
 .crystal-shard.active .shard-facet {
     fill: var(--crystal-color-active);
@@ -229,24 +253,17 @@ body {
     0%, 100% { transform: scale(1); opacity: 0.8; }
     50% { transform: scale(1.03); opacity: 1; }
 }
-#crystal-core {
-    animation: pulseCore 4s infinite ease-in-out;
-}
 
 /* Subtle float/bobble animation for shards */
 @keyframes bobble {
-    0%, 100% { transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) translateY(0px); }
-    50% { transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) translateY(-5px); }
+    0%, 100% { transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) translateY(0px) scale(1); }
+    50% { transform: translate(var(--tx, -50%), var(--ty, -50%)) rotateZ(var(--rz, 0deg)) translateY(var(--radius, -180px)) translateY(-5px) scale(1); }
 }
 
-.crystal-shard {
-    animation: bobble 5s infinite ease-in-out;
-}
 .shard-1 { animation-delay: 0s; --tx: -50%; --ty: -50%; --rz: 0deg; --radius: -180px;}
 .shard-2 { animation-delay: -1.25s; --tx: -50%; --ty: -50%; --rz: 90deg; --radius: -180px;}
 .shard-3 { animation-delay: -2.5s; --tx: -50%; --ty: -50%; --rz: 180deg; --radius: -180px;}
 .shard-4 { animation-delay: -3.75s; --tx: -50%; --ty: -50%; --rz: 270deg; --radius: -180px;}
-
 
 /* Animation for text update */
 @keyframes fadeInText {

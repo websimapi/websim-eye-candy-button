@@ -45,60 +45,92 @@ crystalCore.addEventListener('click', () => {
 shards.forEach(shard => {
     shard.addEventListener('click', () => {
         const info = shard.dataset.info || "No data available.";
+        const isActive = shard.classList.contains('active');
 
         // Clear previously active shard
         clearActiveShard();
 
-        // Activate current shard
-        shard.classList.add('active');
-        updateDisplayText(`Shard Info: ${info}`);
+        // If it wasn't already active, activate it
+        if (!isActive) {
+            shard.classList.add('active');
+            updateDisplayText(`Shard Info: ${info}`);
+             // Apply a slight visual cue on click/activate
+             shard.style.transform += ' scale(0.98)'; // Apply tiny scale down
+             setTimeout(() => {
+                // Remove the temporary scale, the .active class takes over
+                shard.style.transform = shard.style.transform.replace(' scale(0.98)','');
+             }, 100);
+        } else {
+            // If it *was* active, clicking again deactivates it and resets display
+            updateDisplayText("System Standby...");
+            // No need to remove 'active' class here, clearActiveShard already did
+        }
+    });
 
-         // Optional: slight jiggle effect on click
-         shard.style.transform += ' scale(0.9)';
-         setTimeout(() => {
-            shard.style.transform = shard.style.transform.replace(' scale(0.9)','');
-         }, 100);
+    // Re-apply bobble animation when hover/active state ends
+    shard.addEventListener('mouseleave', () => {
+        if (!shard.classList.contains('active')) {
+             shard.style.animationPlayState = 'running';
+        }
+    });
+     shard.addEventListener('transitionend', (event) => {
+        // Ensure animation restarts if transition ends and it's not active/hovered
+        if (event.propertyName === 'transform' &&
+            !shard.matches(':hover') &&
+            !shard.classList.contains('active')) {
+            shard.style.animationPlayState = 'running';
+        }
     });
 });
 
 // --- Mouse Parallax/Tilt Effect ---
 uiContainer.addEventListener('mousemove', (e) => {
     const rect = uiContainer.getBoundingClientRect();
-    // Calculate mouse position relative to the center of the container
     const x = e.clientX - rect.left - rect.width / 2;
     const y = e.clientY - rect.top - rect.height / 2;
 
-    // Define max rotation angles
     const maxRotateX = 8;
     const maxRotateY = 12;
-    const maxTranslate = 10; // Max translation for background parallax
+    const maxTranslate = 15; // Increased parallax effect slightly
 
-    // Calculate rotation angles based on mouse position
-    // Invert Y rotation for natural feel
     const rotateX = (y / (rect.height / 2)) * -maxRotateX;
     const rotateY = (x / (rect.width / 2)) * maxRotateY;
 
-    // Apply tilt to the core and shard container (slight difference for depth)
-    coreContainer.style.transform = `rotateX(${rotateX * 0.8}deg) rotateY(${rotateY * 0.8}deg)`;
-    shardContainer.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    // Use requestAnimationFrame for smoother updates
+    requestAnimationFrame(() => {
+        coreContainer.style.transform = `rotateX(${rotateX * 0.8}deg) rotateY(${rotateY * 0.8}deg)`;
+        shardContainer.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
 
-    // Apply parallax translation to the star background
-    const translateX = (x / (rect.width / 2)) * -maxTranslate;
-    const translateY = (y / (rect.height / 2)) * -maxTranslate;
-    // Combine with existing animation transform
-    starBackground.style.transform = `translate(${translateX}px, ${translateY}px)`;
+        const translateX = (x / (rect.width / 2)) * -maxTranslate;
+        const translateY = (y / (rect.height / 2)) * -maxTranslate;
+        starBackground.style.transform = `translate(${translateX}px, ${translateY}px)`;
+    });
 });
 
-// Reset tilt and parallax when mouse leaves the container
 uiContainer.addEventListener('mouseleave', () => {
-    coreContainer.style.transform = 'rotateX(0deg) rotateY(0deg)';
-    shardContainer.style.transform = 'rotateX(0deg) rotateY(0deg)';
-    starBackground.style.transform = 'translate(0px, 0px)';
-    // Also reset shard hover states visually if needed (CSS handles this mostly)
+    // Reset tilt using requestAnimationFrame
+    requestAnimationFrame(() => {
+        coreContainer.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        shardContainer.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        starBackground.style.transform = 'translate(0px, 0px)';
+    });
+    // Ensure animations restart if mouse leaves while hovering
+    shards.forEach(shard => {
+        if (!shard.classList.contains('active')) {
+            shard.style.animationPlayState = 'running';
+        }
+    });
 });
 
 function clearActiveShard() {
-     shards.forEach(s => s.classList.remove('active'));
+     shards.forEach(s => {
+        const wasActive = s.classList.contains('active');
+        s.classList.remove('active');
+        // If it was active, ensure animation restarts now
+        if(wasActive) {
+            s.style.animationPlayState = 'running';
+        }
+     });
 }
 
 function updateDisplayText(text) {
