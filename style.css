@@ -1,0 +1,63 @@
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    margin: 0;
+    overflow: hidden;
+}
+
+.button-container {
+    perspective: 1000px; /* Add perspective for 3D effect */
+}
+
+#eye-candy-button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.3s ease, filter 0.3s ease; /* Smooth transitions */
+}
+
+#eye-candy-button svg {
+    display: block; /* Remove extra space below SVG */
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bounce effect */
+}
+
+#eye-candy-button:hover {
+    transform: translateY(-10px); /* Lift button on hover */
+    filter: drop-shadow(0 10px 15px rgba(255, 215, 0, 0.4)); /* Add shadow on hover */
+}
+
+#eye-candy-button:hover svg {
+    transform: scale(1.1); /* Scale SVG on hover */
+}
+
+#eye-candy-button:active svg {
+    transform: scale(0.9); /* Scale down SVG on click */
+    transition-duration: 0.1s; /* Faster transition on click */
+}
+
+/* Subtle animation for the glow */
+@keyframes pulseGlow {
+    0%, 100% {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+#glow-circle {
+    animation: pulseGlow 3s infinite ease-in-out;
+}
+
+/* Change text color slightly on hover for feedback */
+#eye-candy-button:hover #button-text {
+    fill: #A0522D; /* Sienna */
+}
+
